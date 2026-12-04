@@ -51,26 +51,26 @@ inline vector<Node> successors(const Board& b,const Node& n) {
         if (p == -1) continue; // Single-player boards have no Q.
         for (int j = 0; j < 4; j++) {
             char d = directions[j];
-        int q=neighbor(b,p,d);
-        if(q<0) continue;
-        // A player cannot walk through the other player.
-        if(n.state[q]=='P'||n.state[q]=='Q') continue;
-        Node c=n;
-        if(n.state[q]=='B') {
-            int r=neighbor(b,q,d);
-            if(r<0||n.state[r]=='B') continue;
-            if(n.state[r]=='P'||n.state[r]=='Q') continue; // No pushing into a player.
-            if(b.tiles[r]!='.' &&
-               (neighbor(b,r,'U')<0||neighbor(b,r,'D')<0) &&
-               (neighbor(b,r,'L')<0||neighbor(b,r,'R')<0)) continue;
-            c.state[r]='B'; ++c.pushes;
-        }
-        c.state[p]=' ';
-        c.state[q]=player;
-        // Capital letters are P1's moves; small letters are P2's.
-        if (i == 0) c.path += d;
-        else c.path += secondDirections[j];
-        out.push_back(c);
+            int q=neighbor(b,p,d);
+            if(q<0) continue;
+            // A player cannot walk through the other player.
+            if(n.state[q]=='P'||n.state[q]=='Q') continue;
+            Node c=n;
+            if(n.state[q]=='B') {
+                int r=neighbor(b,q,d);
+                if(r<0||n.state[r]=='B') continue;
+                if(n.state[r]=='P'||n.state[r]=='Q') continue; // No pushing into a player.
+                if(b.tiles[r]!='.' &&
+                   (neighbor(b,r,'U')<0||neighbor(b,r,'D')<0) &&
+                   (neighbor(b,r,'L')<0||neighbor(b,r,'R')<0)) continue;
+                c.state[r]='B'; ++c.pushes;
+            }
+            c.state[p]=' ';
+            c.state[q]=player;
+            // Capital letters are P1's moves; small letters are P2's.
+            if (i == 0) c.path += d;
+            else c.path += secondDirections[j];
+            out.push_back(c);
         }
     }
     return out;

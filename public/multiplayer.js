@@ -12,7 +12,7 @@ function remember(data) {
 }
 function controls() {
     const online = socket && socket.readyState === WebSocket.OPEN;
-    const active = Boolean(room && online && room.joined === 2 && !room.board.solved);
+    const active = Boolean(room && online && !connecting && player >= 0 && room.joined === 2 && !room.board.solved);
     for (const button of document.querySelectorAll('[data-move]')) button.disabled = !active || pending;
     $('create').disabled = connecting || Boolean(saved);
     $('join').disabled = connecting || Boolean(saved);
@@ -67,6 +67,7 @@ function connect(message) {
         }
         controls();
     };
+    current.onerror = () => { status('WebSocket connection interrupted.'); };
     current.onclose = () => {
         if (socket !== current) return;
         pending = false; hintBusy = false; connecting = false;
@@ -102,7 +103,7 @@ function render() {
     controls();
 }
 function move(direction) {
-    if (!room || pending || room.joined !== 2 || room.board.solved || !socket || socket.readyState !== 1) return;
+    if (!room || connecting || pending || room.joined !== 2 || room.board.solved || !socket || socket.readyState !== 1) return;
     pending = true;
     send({ type: 'move', direction });
     controls();
@@ -112,8 +113,9 @@ $('join').onclick = () => connect({ type: 'join', code: $('roomInput').value.tri
 $('reset').onclick = () => send({ type: 'reset', index: Number($('puzzle').value) });
 $('leave').onclick = () => {
     closing = true; send({ type: 'leave' }); remember(null); room = null; player = -1;
+    const previous = socket;
     $('roomInfo').hidden = true; $('board').innerHTML = ''; status('Left the room.');
-    setTimeout(() => { if (socket && closing) socket.close(); }, 500); controls();
+    setTimeout(() => { if (previous) previous.close(); }, 500); controls();
 };
 $('copyCode').onclick = async () => {
     const url = location.origin + '/multiplayer.html?room=' + saved.code;

@@ -21,7 +21,11 @@ function show(ws, room) {
 }
 function broadcast(room) {
     for (const client of wss.clients) {
-        if (client.code === room.code) show(client, room);
+        if (client.code !== room.code) continue;
+        if (!room.seats[0] || room.seats[client.player] !== client.secret) {
+            send(client, { type: 'expired' });
+            client.close();
+        } else show(client, room);
     }
 }
 
@@ -110,7 +114,7 @@ wss.on('connection', ws => {
         if (m.type === 'hint') {
             if (!['bfs','dfs','greedy','astar'].includes(m.algorithm)) throw Error('Choose an algorithm.');
             const entry = await game.read(ws.code);
-            if (!entry || entry.room.seats[ws.player] !== ws.secret) throw Error('Room unavailable.');
+            if (!entry || entry.room.expires < Date.now() || entry.room.seats[ws.player] !== ws.secret) throw Error('Room unavailable.');
             if (!entry.room.seats[1]) throw Error('Wait for Player 2.');
             const result = await solve(entry.room.board, m.algorithm);
             send(ws, { type: 'hint', version: entry.room.version, algorithm: m.algorithm, result });
@@ -120,9 +124,7 @@ wss.on('connection', ws => {
         const room = await game.update(ws.code, r => {
             if (r.seats[ws.player] !== ws.secret) throw Error('Your seat is no longer available.');
             if (m.type === 'leave') {
-                if (ws.player === 0) r.expires = 0;
-                else r.seats[1] = null;
-                if (ws.player === 0) r.seats[0] = null;
+                r.seats[ws.player] = null;
                 return true;
             }
             if (m.type === 'reset') {

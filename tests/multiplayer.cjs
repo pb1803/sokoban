@@ -45,11 +45,19 @@ async function test(url) {
         a.send({type:'hint',algorithm:'astar'});
         const hint = await a.wait(m=>m.type==='hint'); assert(hint.result.solved);
         a.send({type:'leave'});
+        await resumed.wait(m=>m.type==='expired');
         console.log('Two WebSocket clients: join, full-room rejection, concurrent moves, synchronized win, reset, reconnect and C++ hint passed.');
     } finally { for (const ws of sockets) ws.terminate(); }
 }
 (async () => {
     if (process.argv[2]) return test(process.argv[2]);
+    const collision = game.newBoard(1);
+    collision.players = [29,30];
+    assert.equal(game.move(collision,0,'R'),false);
+    collision.players = [29,11];
+    assert.equal(game.move(collision,0,'U'),false);
+    assert.equal(collision.moves,0);
+    console.log('Player collision and box-push collision checks passed.');
     for (let i=0;i<levels.length;i++) {
         for (const algorithm of ['bfs','dfs','greedy','astar']) {
             const board = game.newBoard(i);
