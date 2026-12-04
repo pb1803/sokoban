@@ -44,3 +44,6 @@ On Vercel, a private Blob file stores each room because two WebSocket connection
 - All four search algorithm files are unchanged. Each move still costs one. The multiplayer C++ hint searches the current board, with uppercase P1 and lowercase P2 moves.
 
 For a two-client smoke test on a running deployment: node tests/multiplayer.cjs wss://sokoban-lab.vercel.app/api/ws
+
+### Short networking files for the viva
+The networking code is in `api/ws.mjs` (server) and `public/multiplayer.js` (browser). Both use ordinary named functions and contain the actual connect, send and receive operations. Room actions, solver execution and cross-instance synchronization are in `lib/socket-room.mjs`; page drawing and event handlers are in `public/multiplayer-ui.js`. No game features were removed. The two short files use their helper files, so keep the whole project together.
