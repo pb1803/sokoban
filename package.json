@@ -5,9 +5,14 @@
   "scripts": {
     "build:cpp": "mkdir -p engine && g++ -std=c++17 -O2 public/cpp/*.cpp -o engine/solver",
     "build": "npm test",
-    "test": "node tests/solver.cjs"
+    "test": "node tests/solver.cjs && node tests/multiplayer.cjs",
+    "start": "node server.mjs"
   },
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "ws": "8.18.3",
+    "@vercel/blob": "2.6.1"
   }
 }

@@ -28,3 +28,19 @@ Complexity: V is reachable states, E legal transitions. BFS O(V+E) graph operati
 BFS and Greedy use explicit visited.count() and visited.insert(). DFS uses a depth map so shorter routes can be explored. Greedy stores h in each queued node; A* stores g, h and f. Named CompareH and CompareF structs replace lambda functions and decltype. The priority queue compares cached integer scores. No changes to the game rules, limits, or API.
 
 See [VIVA.md](VIVA.md) for quick code modification exercises.
+
+## Online multiplayer (WebSocket over TCP)
+Open /multiplayer.html on two devices. Host chooses a puzzle and creates a room. Share the invitation or 10-character code; the second player joins. Both can move with arrows/WASD or touch controls. Only the host resets or changes puzzles. Each client controls its own seat, and the server validates moves. Reconnect restores the seat in the same browser tab. Rooms expire after 30 minutes without a state-changing action. No sign-in or Supabase.
+
+On Vercel, a private Blob file stores each room because two WebSocket connections can land on different instances. Conditional writes avoid lost moves; the server checks shared state every second and sends changed snapshots over the socket. Blob operations and function usage count toward Vercel quotas. A local LAN demo uses RAM instead: run npm install, npm run build:cpp (WSL/Linux/macOS), then npm start. On a second device on the same Wi-Fi, open http://HOST_IP:8080/multiplayer.html. Allow port 8080 in the host firewall. The LAN server serves the multiplayer demo; the hosted single-player page is unchanged.
+
+### What changed for the viva
+- common.h: outer player loop, collision checks and lowercase P2 moves.
+- main.cpp: parse a second player (2 or & on a target).
+- api/ws.mjs: receive messages, validate player identity, broadcast updated board.
+- lib/rooms.cjs: room state, legal moves and concurrent update protection.
+- public/multiplayer.html/js/css: small separate online workspace. index.html adds a link.
+- package.json / vercel.json: ws and Blob dependencies, build/test configuration.
+- All four search algorithm files are unchanged. Each move still costs one. The multiplayer C++ hint searches the current board, with uppercase P1 and lowercase P2 moves.
+
+For a two-client smoke test on a running deployment: node tests/multiplayer.cjs wss://sokoban-lab.vercel.app/api/ws

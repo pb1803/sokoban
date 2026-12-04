@@ -39,21 +39,39 @@ inline bool goal(const Board& b,const string& s) {
 // Shared legal-move generator. Reject permanent non-target wall corners.
 inline vector<Node> successors(const Board& b,const Node& n) {
     vector<Node> out;
-    int p=n.state.find('P');
-    for(char d:directions) {
+    // Each player gets the same four possible moves.
+    string players = "PQ";
+    string secondDirections = "udlr";
+    for (int i = 0; i < 2; i++) {
+        char player = players[i];
+        int p = -1;
+        for (int k = 0; k < (int)n.state.size(); k++) {
+            if (n.state[k] == player) { p = k; break; }
+        }
+        if (p == -1) continue; // Single-player boards have no Q.
+        for (int j = 0; j < 4; j++) {
+            char d = directions[j];
         int q=neighbor(b,p,d);
         if(q<0) continue;
+        // A player cannot walk through the other player.
+        if(n.state[q]=='P'||n.state[q]=='Q') continue;
         Node c=n;
         if(n.state[q]=='B') {
             int r=neighbor(b,q,d);
             if(r<0||n.state[r]=='B') continue;
+            if(n.state[r]=='P'||n.state[r]=='Q') continue; // No pushing into a player.
             if(b.tiles[r]!='.' &&
                (neighbor(b,r,'U')<0||neighbor(b,r,'D')<0) &&
                (neighbor(b,r,'L')<0||neighbor(b,r,'R')<0)) continue;
             c.state[r]='B'; ++c.pushes;
         }
-        c.state[p]=' '; c.state[q]='P'; c.path+=d;
+        c.state[p]=' ';
+        c.state[q]=player;
+        // Capital letters are P1's moves; small letters are P2's.
+        if (i == 0) c.path += d;
+        else c.path += secondDirections[j];
         out.push_back(c);
+        }
     }
     return out;
 }

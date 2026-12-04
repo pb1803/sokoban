@@ -1,0 +1,12 @@
+/* A small layout for the co-op page. The original game CSS is reused. */
+.coop-layout{display:grid;grid-template-columns:230px minmax(0,1fr) 245px;gap:16px}
+.coop-panel{padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.coop-panel p{line-height:1.5}.coop-panel label{font-size:.85rem;color:#a6b4b4}
+.coop-panel input,.coop-panel select{width:100%;padding:10px;border:1px solid #435453;border-radius:6px;background:#172222;color:#e8f1eb;font:inherit}
+.coop-panel button{width:100%}#roomInfo:not([hidden]){display:grid;gap:10px}
+#roomCode{font-size:1.3rem;letter-spacing:.1em;color:#d4f76b;overflow-wrap:anywhere}
+#board .p2{background:#a98bff;color:#221b3b}.lg.p2{background:#a98bff}
+#board .token.player{display:grid;place-items:center;font-size:clamp(9px,2vw,14px);font-weight:800}
+#hintResult{overflow-wrap:anywhere;white-space:pre-wrap}.coop-arena{min-width:0}
+@media(max-width:950px){.coop-layout{grid-template-columns:1fr 2fr}.coop-layout>.coop-panel:last-child{grid-column:1/-1}}
+@media(max-width:620px){.coop-layout{grid-template-columns:1fr}.coop-layout>.coop-panel:last-child{grid-column:auto}.coop-arena{min-height:350px}}
